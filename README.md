@@ -1,2 +1,2 @@
 # Line_Follower_RO-TECH
-La gorda conchuda de Teto
+Códigos de los seguidores de linea, tanto el básico como el de turbina
