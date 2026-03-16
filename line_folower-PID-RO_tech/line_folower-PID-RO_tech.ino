@@ -1,4 +1,5 @@
 #include <IRremote.h>
+#include <EEPROM.h>
 
 #define IR_PIN A5
 
@@ -24,6 +25,36 @@ struct Config {
 Config config;
 
 
+// Esto fue vibecodeado jaja lol
+
+// Dirección de memoria inicial donde se guardará la estructura
+const int EEPROM_ADDR = 0; 
+
+// 1. Función para guardar los valores actuales
+void guardarConfiguracion() {
+  EEPROM.put(EEPROM_ADDR, config);
+  Serial.println(">>> Configuración guardada en EEPROM.");
+}
+
+// 2. Función para cargar los valores al iniciar
+void cargarConfiguracion() {
+  Config temporal;
+  EEPROM.get(EEPROM_ADDR, temporal);
+
+  // Verificación básica: Si la EEPROM está vacía (nan), 
+  // cargamos valores por defecto para evitar que el robot falle.
+  if (isnan(temporal.kp) || temporal.kp <= 0) {
+    Serial.println("EEPROM vacía. Usando valores iniciales...");
+    // Los valores que ya definiste en setup se quedan igual
+  } else {
+    config = temporal;
+    Serial.println("Configuración recuperada de EEPROM:");
+    Serial.print("P: "); Serial.print(config.kp);
+    Serial.print(" | D: "); Serial.println(config.kd);
+  }
+}
+
+
 void setup() {
   TCCR0B = (TCCR0B & 0b11111000) | 0x02;  // calibrar puertos 5 y 6 a 900 hz
 
@@ -38,6 +69,7 @@ void setup() {
   config.ki = 0;
   config.vel_base = 80;
   config.vel_max = 120;
+  cargarConfiguracion();
 }
 void loop() {
 
@@ -58,6 +90,8 @@ void loop() {
     if (cmd == 66) {config.kp = config.kp - .1;}
     if (cmd == 28) {config.kd = config.kd + .1;}
     if (cmd == 82) {config.kd = config.kd - .1;}
+    if (cmd == 64) {guardarConfiguracion();} 
+}
 
   }
 
