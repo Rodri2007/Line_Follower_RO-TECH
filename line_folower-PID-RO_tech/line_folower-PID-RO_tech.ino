@@ -2,10 +2,6 @@
 
 #define IR_PIN A5
 
-
-
-
-
 float err;
 // 0 = apagado
 // 1 = turbina armada
@@ -13,9 +9,9 @@ float err;
 
 struct Config {
  
-  float KP;         //constante proporcional
-  float KD;         //constante derivativa
-  float KI;        //constante integral
+  float kp;         //constante proporcional
+  float kd;         //constante derivativa
+  float ki;        //constante integral
 
   int vel_base;
   int vel_max;
@@ -33,6 +29,12 @@ void setup() {
   Serial.begin(9600);
   sensorBegin();
   motorBegin();
+
+  config.kp = 3.2;
+  config.kd = 2;
+  config.ki = 0;
+  config.vel_base = 80;
+  config.vel_max = 120;
 }
 void loop() {
 
@@ -49,10 +51,10 @@ void loop() {
     if (cmd == 69) modo = 0;
     if (cmd == 22) modo = 1;
     if (cmd == 12) modo = 2;
-    if (cmd == 8) {KI = KI + .1;}
-    if (cmd == 66) {KI = KI - .1;}
-    if (cmd == 28) {KD = KD + .1;}
-    if (cmd == 82) {KD = KD - .1;}
+    if (cmd == 8) {config.kp = config.kp + .1;}
+    if (cmd == 66) {config.kp = config.kp - .1;}
+    if (cmd == 28) {config.kd = config.kd + .1;}
+    if (cmd == 82) {config.kd = kd - .1;}
 
   }
 
@@ -70,6 +72,6 @@ void loop() {
   if (modo == 2) {
     sensorsRead();
     err = getErr();
-    PID(err, KP, KD, KI);
+    PID(err, config);
   }
 }
