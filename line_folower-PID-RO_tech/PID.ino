@@ -1,8 +1,6 @@
 
 long int sumap, suma, poslast, position;
 // ---- control de velocidad por error ----
-int vel_base = 130;
-int vel_max = 170;
 
 float acelera = 5;
 int desacelera = 20;
@@ -10,9 +8,6 @@ int desacelera = 20;
 int error_recta = 55;
 int error_curva = 65;
 //////////////// pid/////////////////////
-float KP = 3.2;         //constante proporcional
-float KD = 2;         //constante derivativa
-float KI = 0;        //constante integral
 int vel;                //VELOCIDAD MÁXIMA DEL ROBOT MÁXIMA 255
 int veladelante = 100;  //VELOCIDAD DEL FRENO DIRECCIÓN ADELANTE
 int velatras = 200;     //VELOCIDAD DEL FRENO DIRECCIÓN ATRÁS
@@ -30,6 +25,9 @@ int error5 = 0;
 int error6 = 0;
 /////////////////////////
 
+
+uint8_t modo = 0;
+
 ///////////variable PID///////////////
 int proporcional = 0;
 int integral = 0;
@@ -39,7 +37,7 @@ int last_prop;
 int setpoint = 0;
 
 
-void PID(int pos) {
+void PID(int pos, Config config) {
 
   proporcional = pos - setpoint;
   derivativo = proporcional - last_prop;
@@ -77,10 +75,10 @@ void PID(int pos) {
     vel -= desacelera;  // desacelera curvas
   }
 
-  vel = constrain(vel, vel_base, vel_max);
+  vel = constrain(vel, config.vel_base, config.vel_max);
 
   // ---------- PID NORMAL ----------
-  diferencial = (proporcional * KP) + (derivativo * KD) + (integral * KI);
+  diferencial = (proporcional * config.kp) + (derivativo * config.kd) + (integral * config.ki);
 
   diferencial = constrain(diferencial, -vel, vel);
 
