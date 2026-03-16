@@ -2,6 +2,9 @@
 
 #define IR_PIN A5
 
+uint8_t modo = 0;
+
+
 float err;
 // 0 = apagado
 // 1 = turbina armada
@@ -16,9 +19,9 @@ struct Config {
   int vel_base;
   int vel_max;
 
-}
+};
 
-Config config
+Config config;
 
 
 void setup() {
@@ -54,7 +57,7 @@ void loop() {
     if (cmd == 8) {config.kp = config.kp + .1;}
     if (cmd == 66) {config.kp = config.kp - .1;}
     if (cmd == 28) {config.kd = config.kd + .1;}
-    if (cmd == 82) {config.kd = kd - .1;}
+    if (cmd == 82) {config.kd = config.kd - .1;}
 
   }
 
