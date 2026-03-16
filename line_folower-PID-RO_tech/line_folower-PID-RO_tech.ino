@@ -2,7 +2,7 @@
 
 #define IR_PIN A5
 
-uint8_t modo = 0;
+uint8_t estado = 0;
 
 
 float err;
@@ -51,9 +51,9 @@ void loop() {
     uint8_t cmd = IrReceiver.decodedIRData.command;
     IrReceiver.resume();
 
-    if (cmd == 69) modo = 0;
-    if (cmd == 22) modo = 1;
-    if (cmd == 12) modo = 2;
+    if (cmd == 69) estado = 0;
+    if (cmd == 22) estado = 1;
+    if (cmd == 12) estado = 2;
     if (cmd == 8) {config.kp = config.kp + .1;}
     if (cmd == 66) {config.kp = config.kp - .1;}
     if (cmd == 28) {config.kd = config.kd + .1;}
@@ -62,17 +62,17 @@ void loop() {
   }
 
   //  APAGADO FORZADO
-  if (modo == 0) {
+  if (estado == 0) {
     motorStopAlll();
     return;
   }
 
   // -------- MODOS --------
-  if (modo == 1) {
+  if (estado == 1) {
    
     motores(5, 5);
   }
-  if (modo == 2) {
+  if (estado == 2) {
     sensorsRead();
     err = getErr();
     PID(err, config);
