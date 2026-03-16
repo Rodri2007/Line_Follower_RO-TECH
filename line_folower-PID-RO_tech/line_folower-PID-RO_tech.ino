@@ -51,6 +51,7 @@ void cargarConfiguracion() {
     Serial.println("Configuración recuperada de EEPROM:");
     Serial.print("P: "); Serial.print(config.kp);
     Serial.print(" | D: "); Serial.println(config.kd);
+    Serial.print(" | VEL: "); Serial.println(config.vel_base);
   }
 }
 
@@ -66,7 +67,7 @@ void setup() {
 
   config.kp = 3.2;
   config.kd = 2;
-  config.ki = 0;
+  config.ki = 1;
   config.vel_base = 80;
   config.vel_max = 120;
   cargarConfiguracion();
@@ -90,8 +91,13 @@ void loop() {
     if (cmd == 66) {config.kp = config.kp - .1;}
     if (cmd == 28) {config.kd = config.kd + .1;}
     if (cmd == 82) {config.kd = config.kd - .1;}
+    if (cmd == 9) {
+      config.vel_base = config.vel_base + 5; 
+      config.vel_max = config.vel_max + 5;}
+    if (cmd == 7) {config.vel_base = config.vel_base - 5; config.vel_max = config.vel_max - 5;}
     if (cmd == 64) {guardarConfiguracion();} 
-}
+
+    config.vel_max = constrain(config.vel_max, 0, 255);
 
   }
 
